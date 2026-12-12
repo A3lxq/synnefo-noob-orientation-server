@@ -23,20 +23,104 @@ print(f'HLC{{{d[:10]}}}')
 
 echo "== Laying out web content (nginx) =="
 sudo mkdir -p /var/www/html/welcome /var/www/html/admin /var/www/html/files
+sudo tee /var/www/html/style.css >/dev/null <<'EOF'
+:root {
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --border: #d7dbe0;
+  --text: #1f2733;
+  --text-muted: #5b6472;
+  --brand: #3b4f63;
+  --brand-dark: #2a3847;
+  --ok-bg: #e6f4ea; --ok-fg: #1e7a46;
+  --warn-bg: #fdf3dc; --warn-fg: #8a6100;
+  --err-bg: #fbe8e7; --err-fg: #a32f27;
+  --radius: 6px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header.site-header { background: var(--brand); color: #fff; padding: 14px 24px; }
+header.site-header .header-inner { max-width: 880px; margin: 0 auto; display: flex; align-items: center; gap: 10px; }
+header.site-header .brand { font-weight: 700; font-size: 16px; color: #fff; letter-spacing: 0.2px; }
+header.site-header .brand::before {
+  content: ""; display: inline-block; width: 18px; height: 18px; margin-right: 8px;
+  border-radius: 4px; background: linear-gradient(135deg, #ffffff88, #ffffff22); vertical-align: -3px;
+}
+header.site-header .tag { font-size: 12px; color: #d8e1ea; margin-left: auto; }
+main { max-width: 880px; margin: 32px auto; padding: 0 24px; }
+h1 { font-size: 22px; margin: 0 0 6px; }
+h2 { font-size: 15px; margin: 24px 0 8px; }
+.meta { color: var(--text-muted); margin: 0 0 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 16px; }
+table.ops-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+table.ops-table th, table.ops-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+table.ops-table th { color: var(--text-muted); font-weight: 600; background: #eef0f3; }
+table.ops-table tr:last-child td { border-bottom: none; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill-ok { background: var(--ok-bg); color: var(--ok-fg); }
+.pill-warn { background: var(--warn-bg); color: var(--warn-fg); }
+.pill-err { background: var(--err-bg); color: var(--err-fg); }
+code { background: #eceff2; border-radius: 4px; padding: 2px 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+pre { background: #eceff2; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+ul.file-list, ul.link-list { list-style: none; margin: 0; padding: 0; }
+ul.file-list li, ul.link-list li { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 16px; }
+ul.file-list li:last-child, ul.link-list li:last-child { border-bottom: none; }
+.desc { color: var(--text-muted); font-size: 13px; text-align: right; }
+.file-list a { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; white-space: nowrap; }
+
+/* Noob-tier-specific: this box is in-story the least finished one, so
+   its chrome leans into that rather than hiding it. */
+.under-construction {
+  background: repeating-linear-gradient(45deg, #fdf3dc, #fdf3dc 10px, #fcecc4 10px, #fcecc4 20px);
+  border: 1px dashed var(--warn-fg);
+  color: var(--warn-fg);
+  font-weight: 600;
+  font-size: 12.5px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+EOF
+
 sudo tee /var/www/html/index.html >/dev/null <<EOF
 <!DOCTYPE html>
 <html>
-<head><title>Halcyon Dynamics — Contractor Orientation</title></head>
+<head>
+<meta charset="utf-8">
+<title>Halcyon Dynamics — Contractor Orientation</title>
+<link rel="stylesheet" href="/style.css">
+</head>
 <body>
+<header class="site-header">
+  <div class="header-inner">
+    <span class="brand">Halcyon Dynamics</span>
+    <span class="tag">Contractor Orientation</span>
+  </div>
+</header>
+<main>
 <!-- jmiller, if you lock yourself out again, the flag below is just so IT can
      confirm you reached this page during setup. It's not the interesting one. -->
 <!-- $(flag 1) -->
+<div class="under-construction">Under construction — ticket IT-4417 open</div>
 <h1>Welcome to Halcyon Dynamics</h1>
+<p class="meta">Temporary onboarding server for new contractors</p>
+<div class="card">
 <p>This is the temporary onboarding server for new contractors. IT has not
 finished locking this down yet — ticket IT-4417 is still open. Please check
 back once the portal is finalized.</p>
 <p>In the meantime, see the <a href="/files/">shared files</a> directory for
 your starter materials, or ask your sponsor for the badge office link.</p>
+</div>
+</main>
 </body>
 </html>
 EOF
@@ -50,15 +134,30 @@ EOF
 sudo tee /var/www/html/welcome/index.html >/dev/null <<EOF
 <!DOCTYPE html>
 <html>
-<head><title>Welcome Packet</title></head>
+<head>
+<meta charset="utf-8">
+<title>Welcome Packet</title>
+<link rel="stylesheet" href="/style.css">
+</head>
 <body>
+<header class="site-header">
+  <div class="header-inner">
+    <span class="brand">Halcyon Dynamics</span>
+    <span class="tag">Welcome Packet</span>
+  </div>
+</header>
+<main>
+<div class="under-construction">Draft — not linked publicly on purpose</div>
 <h1>Welcome Packet (Draft)</h1>
+<div class="card">
 <p>Nobody has disabled directory listing or linked this page anywhere public
 on purpose — it's just not finished. Congratulations on checking robots.txt
 like Priya always said you should.</p>
-<p>$(flag 2)</p>
+<p><code>$(flag 2)</code></p>
 <p>Your starter materials are in <a href="/files/">/files/</a>. Good luck —
 some of it is more organized than the rest.</p>
+</div>
+</main>
 </body>
 </html>
 EOF
@@ -66,17 +165,31 @@ EOF
 sudo tee /var/www/html/admin/index.html >/dev/null <<'EOF'
 <!DOCTYPE html>
 <html>
-<head><title>Staff Login</title></head>
+<head>
+<meta charset="utf-8">
+<title>Staff Login</title>
+<link rel="stylesheet" href="/style.css">
+</head>
 <body>
+<header class="site-header">
+  <div class="header-inner">
+    <span class="brand">Halcyon Dynamics</span>
+    <span class="tag">Staff Portal</span>
+  </div>
+</header>
+<main>
+<div class="card">
 <h2>Halcyon Staff Portal</h2>
 <form onsubmit="document.getElementById('r').innerText='Access denied. This incident has been logged. — IT Security'; return false;">
-  <input type="text" placeholder="username"><br>
-  <input type="password" placeholder="password"><br>
+  <input type="text" placeholder="username"><br><br>
+  <input type="password" placeholder="password"><br><br>
   <button type="submit">Log in</button>
 </form>
 <p id="r"></p>
-<p><small>This panel has no backend. It never granted access to anyone,
+<p class="meta"><small>This panel has no backend. It never granted access to anyone,
 including Priya. There is nothing behind it to find.</small></p>
+</div>
+</main>
 </body>
 </html>
 EOF
@@ -84,16 +197,29 @@ EOF
 sudo tee /var/www/html/files/index.html >/dev/null <<'EOF'
 <!DOCTYPE html>
 <html>
-<head><title>Shared Files</title></head>
+<head>
+<meta charset="utf-8">
+<title>Shared Files</title>
+<link rel="stylesheet" href="/style.css">
+</head>
 <body>
+<header class="site-header">
+  <div class="header-inner">
+    <span class="brand">Halcyon Dynamics</span>
+    <span class="tag">Shared Files</span>
+  </div>
+</header>
+<main>
 <h1>Starter Materials</h1>
-<ul>
-<li><a href="notes.txt">notes.txt</a> — sponsor's handoff notes</li>
-<li><a href="badge-memo.txt">badge-memo.txt</a> — badge office memo</li>
-<li><a href="secrets.zip">secrets.zip</a> — "do not open before day 2" (zip is password-protected; the badge memo next to it explains how badge PINs at this site are chosen)</li>
-<li><a href="password_audit.txt">password_audit.txt</a> — leftover from an old audit; looks like it has a hash and a username in it</li>
-<li><a href="flag_fake.txt">flag_fake.txt</a> — ignore this one</li>
+<p class="meta">Dropped here by your sponsor ahead of day one</p>
+<ul class="file-list">
+<li><a href="notes.txt">notes.txt</a><span class="desc">sponsor's handoff notes</span></li>
+<li><a href="badge-memo.txt">badge-memo.txt</a><span class="desc">badge office memo</span></li>
+<li><a href="secrets.zip">secrets.zip</a><span class="desc">"do not open before day 2" (zip is password-protected; the badge memo next to it explains how badge PINs at this site are chosen)</span></li>
+<li><a href="password_audit.txt">password_audit.txt</a><span class="desc">leftover from an old audit; looks like it has a hash and a username in it</span></li>
+<li><a href="flag_fake.txt">flag_fake.txt</a><span class="desc">ignore this one</span></li>
 </ul>
+</main>
 </body>
 </html>
 EOF
